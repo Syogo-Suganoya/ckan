@@ -25,7 +25,7 @@ class JsonType(types.TypeDecorator):  # type: ignore
     '''
     impl = types.UnicodeText
 
-    cache_ok = False
+    cache_ok = True
 
     def process_bind_param(self, value: Any, dialect: Any):
         # ensure we stores nulls in db not json "null"
@@ -55,7 +55,7 @@ class JsonDictType(JsonType):
 
     impl = types.UnicodeText
 
-    cache_ok = False
+    cache_ok = True
 
     def process_bind_param(self, value: Any, dialect: Any):
         # ensure we stores nulls in db not json "null"
