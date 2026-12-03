@@ -348,7 +348,12 @@ this.ckan.module('datatables_view', function (jQuery) {
       }]
 
       gdataDict.forEach((colDefn, idx) => {
-        const colDict = { name: colDefn.id, data: colDefn.id, contentPadding: 'MM' }
+        const colDict = {
+          name: colDefn.id,
+          // a string would be parsed as a path if it contains ".", "[]" or "()"
+          data: (row) => row[colDefn.id],
+          contentPadding: 'MM'
+        }
         switch (colDefn.type) {
           case 'numeric':
             colDict.type = 'num'
