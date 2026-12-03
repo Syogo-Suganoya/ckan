@@ -1134,7 +1134,8 @@ class IDatasetForm(Interface):
         return {}
 
     def setup_template_variables(self, context: Context,
-                                 data_dict: DataDict) -> None:
+                                 data_dict: DataDict,
+                                 package_type: Optional[str] = None) -> None:
         u'''Add variables to the template context for use in package templates.
 
         This function is called before a package template is rendered. If you
@@ -1142,6 +1143,8 @@ class IDatasetForm(Interface):
         you can add them to the template context ``ckan.plugins.toolkit.c``
         here and they will be available in your templates. See
         ``ckanext/example_idatasetform`` for an example.
+
+        ``package_type`` is only passed to implementations that accept it.
 
         '''
 

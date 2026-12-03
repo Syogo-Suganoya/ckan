@@ -374,7 +374,8 @@ class DefaultDatasetForm(object):
         return schema.default_show_package_schema()
 
     def setup_template_variables(self, context: Context,
-                                 data_dict: dict[str, Any]) -> None:
+                                 data_dict: dict[str, Any],
+                                 package_type: Optional[str] = None) -> None:
         data_dict.update({'available_only': True})
 
         ## This is messy as auths take domain object not data_dict

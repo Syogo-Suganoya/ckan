@@ -13,6 +13,7 @@ from urllib.parse import urlparse
 import ckan.model as model
 import ckan.plugins as p
 import ckan.logic as logic
+import ckan.views.dataset as dataset_view
 
 import ckan.tests.helpers as helpers
 import ckan.tests.factories as factories
@@ -2049,3 +2050,25 @@ class TestReadOnly(object):
         app.get(url_for("dataset.read", id=pkg["name"]))
         assert plugin.calls["read"] == 1
         assert plugin.calls["after_dataset_show"] == 1
+
+
+class TestSetupTemplateVariables:
+    def test_package_type_is_passed_to_plugins_accepting_it(self, monkeypatch):
+        form = mock.Mock()
+        form.setup_template_variables = (
+            lambda context, data_dict, package_type: package_type)
+        monkeypatch.setattr(
+            dataset_view, "lookup_package_plugin", lambda package_type: form)
+
+        result = dataset_view._setup_template_variables({}, {}, "custom")
+        assert result == "custom"
+
+    def test_plugins_not_accepting_package_type_are_supported(
+            self, monkeypatch):
+        form = mock.Mock()
+        form.setup_template_variables = lambda context, data_dict: "called"
+        monkeypatch.setattr(
+            dataset_view, "lookup_package_plugin", lambda package_type: form)
+
+        result = dataset_view._setup_template_variables({}, {}, "custom")
+        assert result == "called"
