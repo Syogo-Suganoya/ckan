@@ -262,6 +262,9 @@ tab-separated file use
 A number of parameters from :meth:`~ckanext.datastore.logic.action.datastore_search` can be used:
     ``offset``, ``limit``, ``filters``, ``q``, ``full_text``, ``distinct``, ``plain``, ``language``, ``fields``, ``sort``
 
+``fields`` and ``sort`` also accept a JSON list, for column names that contain commas,
+e.g. ``?fields=["_id","City, State"]``.
+
 .. _CSV: https://en.wikipedia.org/wiki/Comma-separated_values
 
 

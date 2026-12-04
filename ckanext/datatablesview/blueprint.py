@@ -221,10 +221,10 @@ def filtered_download(resource_view_id: str):
                 u'q': search_text,
                 u'plain': False,
                 u'language': u'simple',
-                u'sort': u','.join(sort_list),
+                u'sort': json.dumps(sort_list),
                 u'filters': json.dumps(filters),
                 u'format': request.form[u'format'],
-                u'fields': u','.join(cols),
+                u'fields': json.dumps(cols),
             }))
 
 
