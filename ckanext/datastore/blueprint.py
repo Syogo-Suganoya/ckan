@@ -1,6 +1,7 @@
 # encoding: utf-8
 from __future__ import annotations
 
+import json
 from typing import Any, Optional, cast, Union
 from itertools import zip_longest
 
@@ -43,6 +44,15 @@ PAGINATE_BY = 32000
 datastore = Blueprint(u'datastore', __name__)
 
 
+def json_list_or_string(value: Any) -> Any:
+    if isinstance(value, str) and value.startswith('['):
+        try:
+            return json.loads(value)
+        except ValueError:
+            pass
+    return value
+
+
 def dump_schema() -> Schema:
     return {
         u'offset': [default(0), int_validator],
@@ -54,8 +64,10 @@ def dump_schema() -> Schema:
         u'distinct': [ignore_missing, boolean_validator],
         u'plain': [ignore_missing, boolean_validator],
         u'language': [ignore_missing, unicode_only],
-        u'fields': [ignore_missing, list_of_strings_or_string],
-        u'sort': [default(u'_id'), list_of_strings_or_string],
+        u'fields': [
+            ignore_missing, json_list_or_string, list_of_strings_or_string],
+        u'sort': [
+            default(u'_id'), json_list_or_string, list_of_strings_or_string],
     }
 
 
@@ -141,6 +153,10 @@ def dump(resource_id: str):
                         headers=headers)
     except ObjectNotFound:
         abort(404, _('DataStore resource not found'))
+    except ValidationError as e:
+        abort(400, '\n'.join(
+            '{0}: {1}'.format(k, v) for k, v in e.error_summary.items()
+        ))
 
 
 class DictionaryView(MethodView):
@@ -241,7 +257,8 @@ class DictionaryView(MethodView):
 
 def dump_to(
     resource_id: str, fmt: str, offset: int,
-    limit: Optional[int], options: dict[str, Any], sort: str,
+    limit: Optional[int], options: dict[str, Any],
+    sort: Union[str, list[str]],
     search_params: dict[str, Any], user: str
 ):
     if fmt == 'csv':

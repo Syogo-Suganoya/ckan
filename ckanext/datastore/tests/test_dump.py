@@ -156,6 +156,43 @@ class TestDatastoreDump(object):
 
     @pytest.mark.ckan_config("ckan.plugins", "datastore")
     @pytest.mark.usefixtures("clean_datastore", "with_plugins")
+    def test_dump_fields_and_sort_as_json_list(self, app):
+        resource = factories.Resource()
+        helpers.call_action(
+            "datastore_create",
+            resource_id=resource["id"],
+            force=True,
+            fields=[{"id": "City, State", "type": "text"}, {"id": "n"}],
+            records=[{"City, State": "b", "n": 1}, {"City, State": "a", "n": 2}],
+        )
+
+        response = app.get(
+            "/datastore/dump/{0}".format(resource["id"]),
+            query_string={
+                "fields": json.dumps(["City, State", "n"]),
+                "sort": json.dumps(["City, State desc"]),
+            },
+        )
+        assert response.get_data(as_text=True) == (
+            '"City, State",n\r\nb,1\na,2\n'
+        )
+
+    @pytest.mark.ckan_config("ckan.plugins", "datastore")
+    @pytest.mark.usefixtures("clean_datastore", "with_plugins")
+    def test_dump_invalid_field_returns_400(self, app):
+        resource = factories.Resource()
+        helpers.call_action(
+            "datastore_create", resource_id=resource["id"], force=True,
+            fields=[{"id": "a", "type": "text"}],
+        )
+
+        app.get(
+            "/datastore/dump/{0}?fields=missing".format(resource["id"]),
+            status=400,
+        )
+
+    @pytest.mark.ckan_config("ckan.plugins", "datastore")
+    @pytest.mark.usefixtures("clean_datastore", "with_plugins")
     def test_dump_csv_file_extension(self, app):
         resource = factories.Resource()
         data = {

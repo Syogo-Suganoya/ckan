@@ -1,6 +1,7 @@
 # encoding: utf-8
 
 import json
+from urllib.parse import parse_qs, urlparse
 from unittest.mock import patch
 
 import pytest
@@ -55,6 +56,35 @@ def test_ajax_data(app, user):
         ],
         'total_was_estimated': False,
     }
+
+
+@pytest.mark.ckan_config("ckan.plugins", "datastore datatables_view")
+@pytest.mark.usefixtures("with_plugins")
+def test_filtered_download_passes_fields_and_sort_as_json(app):
+    ds = helpers.call_action(
+        'datastore_create',
+        resource={'package_id': factories.Dataset()['id']},
+        fields=[{'id': 'City, State', 'type': 'text'}],
+    )
+    view = factories.ResourceView(
+        view_type='datatables_view',
+        resource_id=ds['resource_id']
+    )
+    params = {
+        'search': {'value': ''},
+        'order': [{'column': 1, 'dir': 'asc'}],
+        'visible': [True, True],
+        'columns': [],
+    }
+    resp = app.post(
+        url=url_for(
+            'datatablesview.filtered_download', resource_view_id=view['id']),
+        data={'params': json.dumps(params), 'format': 'csv'},
+        follow_redirects=False,
+    )
+    query = parse_qs(urlparse(resp.headers['location']).query)
+    assert json.loads(query['fields'][0]) == ['_id', 'City, State']
+    assert json.loads(query['sort'][0]) == ['City, State asc']
 
 
 @pytest.mark.ckan_config("ckan.plugins", "datastore datatables_view")
