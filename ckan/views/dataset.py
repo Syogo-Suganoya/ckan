@@ -55,9 +55,10 @@ dataset = Blueprint(
 def _setup_template_variables(context: Context,
                               data_dict: dict[str, Any],
                               package_type: Optional[str] = None) -> None:
-    return lookup_package_plugin(package_type).setup_template_variables(
-        context, data_dict
-    )
+    method = lookup_package_plugin(package_type).setup_template_variables
+    if 'package_type' in inspect.signature(method).parameters:
+        return method(context, data_dict, package_type=package_type)
+    return method(context, data_dict)
 
 
 def _get_pkg_template(template_type: str,
