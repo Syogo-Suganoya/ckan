@@ -677,6 +677,25 @@ class TestPackage:
         )
         assert response.headers["location"] == expected_path
 
+    def test_latest_version_is_not_described_as_old(self, app):
+        dataset = factories.Dataset()
+        activity = (
+            model.Session.query(Activity)
+            .filter_by(object_id=dataset["id"])
+            .one()
+        )
+        sysadmin = factories.SysadminWithToken()
+        response = app.get(
+            url_for(
+                "activity.package_history",
+                id=dataset["name"],
+                activity_id=activity.id,
+            ),
+            headers={"Authorization": sysadmin["token"]},
+        )
+        assert "viewing a snapshot of this dataset" in response
+        assert "old version" not in response
+
     def test_read_dataset_as_it_used_to_be(self, app):
         dataset = factories.Dataset(title="Original title")
         activity = (
