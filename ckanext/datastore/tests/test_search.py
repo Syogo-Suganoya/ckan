@@ -286,6 +286,29 @@ class TestDatastoreSearch(object):
         result = helpers.call_action("datastore_search", **search_data)
         assert result["records"][0]['b'] == 'Z'
 
+    @pytest.mark.parametrize("params", [{"sort": "state"}, {"q": "texas"}])
+    def test_search_tied_rows_appear_once_across_pages(self, params):
+        resource = factories.Resource()
+        helpers.call_action(
+            "datastore_create",
+            resource_id=resource["id"],
+            force=True,
+            records=[{"n": n, "state": "Texas"} for n in range(150)],
+        )
+
+        ids = []
+        for offset in range(0, 150, 32):
+            result = helpers.call_action(
+                "datastore_search",
+                resource_id=resource["id"],
+                limit=32,
+                offset=offset,
+                **params,
+            )
+            ids.extend(r["_id"] for r in result["records"])
+
+        assert ids == list(range(1, 151))
+
     def test_search_records_text_int_filter(self):
         resource = factories.Resource()
         data = {

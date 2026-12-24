@@ -1453,8 +1453,8 @@ def search_data(context: Context, data_dict: dict[str, Any]):
     else:
         distinct = ''
 
-    if not sort and not distinct:
-        sort = ['"_id" asc']
+    if not distinct and not any(s.startswith('"_id"') for s in sort):
+        sort = sort + ['"_id" asc']
 
     if sort:
         sort_clause = 'ORDER BY {}'.format(', '.join(sort))
